@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Julieta Ceccon · SOCCEUS</title>
+<style>
+  :root{
+    --azul: #1A2E44;
+    --menta: #7FB5A3;
+    --coral: #E8809A;
+    --papel: #F4F1EA;
+    --grafito: #3A3A3A;
+  }
+
+  * { box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background-color: var(--papel);
+    color: var(--grafito);
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.7;
+  }
+
+  a{ text-decoration: none; color: inherit; }
+
+  /* ===== BARRA DE PROGRESO DE LECTURA ===== */
+  .progress-bar{
+    position: fixed;
+    top: 0; left: 0;
+    height: 4px;
+    width: 0%;
+    background-color: var(--coral);
+    z-index: 999;
+    transition: width 0.1s ease-out;
+  }
+
+  /* ===== NAV ===== */
+  nav{
+    position: sticky;
+    top:0;
+    z-index: 100;
+    background-color: var(--azul);
+    padding: 16px 6vw;
+    display:flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  nav .logo{
+    color: var(--papel);
+    font-size: 15.5px;
+    letter-spacing: 0.5px;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+  nav .logo span{
+    display: block;
+    color: var(--menta);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    margin-top: 2px;
+  }
+  nav a.volver{
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--papel);
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: nowrap;
+  }
+  nav a.volver:hover{
+    opacity: 1;
+    transform: translateX(-4px);
+  }
+
+  /* ===== ANIMACIONES DE ENTRADA ===== */
+  @keyframes fadeUp{
+    from{ opacity: 0; transform: translateY(24px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+  .fade-up{
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+  .fade-up.delay-1{ animation-delay: 0.15s; }
+  .fade-up.delay-2{ animation-delay: 0.3s; }
+  .fade-up.delay-3{ animation-delay: 0.45s; }
+
+  /* Animación al hacer scroll (se activa vía JS con clase .visible) */
+  .reveal{
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible{
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== HEADER DE LA ENTRADA ===== */
+  header.entry-hero{
+    background: linear-gradient(160deg, var(--azul) 0%, #24405c 100%);
+    color: var(--papel);
+    padding: 80px 6vw 70px 6vw;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header.entry-hero::before{
+    content: "";
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background-color: rgba(127,181,163,0.15);
+  }
+  header.entry-hero::after{
+    content: "";
+    position: absolute;
+    bottom: -80px; left: -40px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background-color: rgba(232,128,154,0.10);
+  }
+
+  .section-badge{
+    display: inline-block;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: var(--azul);
+    background-color: var(--menta);
+    padding: 8px 20px;
+    border-radius: 30px;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 2;
+  }
+
+  header.entry-hero h1{
+    font-size: clamp(28px, 4.5vw, 46px);
+    line-height: 1.25;
+    max-width: 780px;
+    margin: 0 auto 20px auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .entry-meta{
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: var(--papel);
+    opacity: 0.75;
+    position: relative;
+    z-index: 2;
+  }
+  .entry-meta span{ color: var(--coral); font-weight: bold; }
+
+  /* ===== CONTENIDO ===== */
+  main{
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 70px 6vw 40px 6vw;
+  }
+
+  .lead{
+    font-size: 19px;
+    color: var(--azul);
+    font-style: italic;
+    line-height: 1.65;
+    border-left: 4px solid var(--coral);
+    padding-left: 22px;
+    margin-bottom: 46px;
+  }
+
+  main p{
+    font-size: 16.5px;
+    color: var(--grafito);
+    margin-bottom: 22px;
+    white-space: pre-line;
+  }
+
+  /* ===== PREGUNTAS Y RESPUESTAS ===== */
+  .qa-block{
+    margin-bottom: 40px;
+  }
+  .qa-block h3{
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--azul);
+    font-size: 16.5px;
+    font-weight: bold;
+    line-height: 1.5;
+    margin-bottom: 14px;
+    padding-left: 22px;
+    position: relative;
+  }
+  .qa-block h3::before{
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 4px;
+    height: calc(100% - 8px);
+    background-color: var(--coral);
+    border-radius: 2px;
+  }
+  .qa-block p{
+    font-size: 16.5px;
+    color: var(--grafito);
+    margin-bottom: 0;
+  }
+
+  main blockquote{
+    background-color: #FFFFFF;
+    border-left: 4px solid var(--menta);
+    padding: 20px 26px;
+    border-radius: 0 10px 10px 0;
+    font-style: italic;
+    color: var(--azul);
+    font-size: 16.5px;
+    margin: 32px 0;
+    box-shadow: 0 6px 18px rgba(26,46,68,0.06);
+  }
+
+  /* ===== FIRMA DEL AUTOR ===== */
+  .author-box{
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin: 56px 0 20px 0;
+    box-shadow: 0 8px 24px rgba(26,46,68,0.08);
+  }
+  .author-avatar{
+    flex: 0 0 56px;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background-color: var(--azul);
+    color: var(--menta);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 18px;
+  }
+  .author-info p{
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .author-info .author-name{
+    color: var(--azul);
+    font-weight: bold;
+    font-size: 14.5px;
+  }
+  .author-info .author-role{
+    color: var(--grafito);
+    font-size: 12.5px;
+    opacity: 0.7;
+  }
+
+  /* ===== VOLVER AL DIARIO ===== */
+  .back-cta{
+    text-align: center;
+    padding: 50px 6vw 90px 6vw;
+  }
+  .back-cta a{
+    display: inline-block;
+    background-color: var(--coral);
+    color: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    padding: 14px 32px;
+    border-radius: 30px;
+    letter-spacing: 0.3px;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+  .back-cta a:hover{
+    background-color: #d76c86;
+    transform: translateY(-2px);
+  }
+
+  footer{
+    background-color: var(--azul);
+    color: var(--papel);
+    text-align: center;
+    padding: 34px 6vw;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  footer p{
+    font-size: 12px;
+    opacity: 0.7;
+  }
+
+  @media (max-width: 640px){
+    .author-box{ flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav>
+  <div class="logo">SOCCEUS · Sección Psico<span>Publicable 2º Edición</span></div>
+  <a href="https://cloud.umami.is/q/qXWwtzhHc" class="volver">← Volver al Diario</a>
+</nav>
+
+<header class="entry-hero">
+  <span class="section-badge fade-up">Voces de Cátedra</span>
+  <h1 class="fade-up delay-1">Entrevista a la Lic. Julieta Ceccon</h1>
+  <p class="entry-meta fade-up delay-2">
+    <span>2º Edición</span> · Por Julieta Ceccon
+  </p>
+</header>
+
+<main>
+
+  <p class="lead reveal">Este será el lugar donde podrás descubrir las historias que inspiran. Docentes y graduados recientes serán los protagonistas de esta nueva sección, alternando su participación en cada edición, y mediante una entrevista breve conoceremos sus desafíos, aprendizajes e incluso alguna anécdota personal que nos permita descubrir el lado más humano de sus historias. En esta oportunidad tuvimos el honor de conocer un poco más acerca de nuestra profesora, la Lic. Julieta Ceccon, a quien agradecemos su participación y predisposición en esta entrevista. Sin más introducción, esperamos que disfruten de la entrevista.</p>
+
+  <div class="qa-block reveal">
+    <h3>¿Qué idea tenía sobre cómo iba a ser la clínica cuando era estudiante y cómo realmente es?</h3>
+    <p>Cuando era estudiante, creía que la clínica consistía simplemente en sentarse detrás de un escritorio y escuchar al paciente, sin aportar demasiado. Sin embargo, a través del ejercicio profesional me di cuenta de que no es así: hay que prestar atención a muchos factores y, sobre todo, no olvidar que delante tenemos a una persona que está sufriendo y que no puede ser ignorada.
+La realidad terminó resultándome mucho más interesante que la idea que tenía previamente. Ese imaginario que antes tenía sobre la clínica ahora me resulta incluso aburrido, porque experimenté lo dinámica que puede ser la práctica real. Al mismo tiempo, es una tarea agotadora, porque mantener la escucha activa requiere mucha atención y esfuerzo.</p>
+  </div>
+
+  <div class="qa-block reveal">
+    <h3>¿Qué le aconseja a los estudiantes que recién empiezan la carrera? ¿Y a aquellos que ya están terminando?</h3>
+    <p>A los estudiantes que recién empiezan les aconsejo que asistan a las clases teóricas y que no falten, que traten de incorporar toda la información posible. A quienes están terminando la carrera también les recomendaría que intenten absorber todo lo que puedan y que tengan presente que están construyendo una identidad profesional.
+Esa construcción puede ir cambiando con el tiempo, no tiene por qué ser estrictamente una identidad definitiva. Absorban el conocimiento que todas las corrientes teóricas pueden darles.</p>
+  </div>
+
+  <div class="qa-block reveal">
+    <h3>¿Ha habido un momento donde pensó que esta carrera no era para usted? ¿Cómo llegó a la conclusión de que sí lo es?</h3>
+    <p>En un momento llegué a creer que esta carrera no me gustaba y que no era para mí. Estaba viendo partes del cerebro que no me interesaban y pensaba: "Si esto es Psicología, esto no es para mí".
+Sin embargo, cuando terminé de rendir Psicopatología, me di cuenta de que la clínica sí me gustaba. Me gustaba escuchar, me gustaba pensar y me gustaba leer. A partir de ahí, mi camino fue orientándose hacia un lado más abstracto y menos empírico de la Psicología.</p>
+  </div>
+
+  <div class="qa-block reveal">
+    <h3>Como docente, ¿qué es lo mejor y lo peor que ve en las nuevas generaciones de alumnos?</h3>
+    <p>Lo mejor que tienen es la capacidad para buscar constantemente nueva información y mantenerse actualizados. Lo negativo es que, por ahí, están muy pendientes de lo que dicen las inteligencias artificiales y tienden a tomar esa información como verdadera, cuando no siempre lo es.
+Me gustaría que el proceso de enseñanza-aprendizaje volviera a ser más dinámico, con una participación más activa y crítica por parte de los estudiantes.</p>
+  </div>
+
+  <div class="qa-block reveal">
+    <h3>En la vida profesional, ¿cuál es la mayor traba profesional?</h3>
+    <p>Una de las trabas de la profesión es el cobro de los honorarios. Creo que es de las cosas más difíciles de aprender en la profesión, porque muchas veces nos cuesta poner un límite y darle el valor que corresponde a nuestro trabajo.</p>
+  </div>
+
+  <blockquote class="reveal">
+    "La realidad terminó resultándome mucho más interesante que la idea que tenía previamente. Me gustaba escuchar, me gustaba pensar y me gustaba leer."
+  </blockquote>
+
+  <div class="author-box reveal">
+    <div class="author-avatar">JC</div>
+    <div class="author-info">
+      <p class="author-name">Lic. Julieta Ceccon</p>
+      <p class="author-role">Docente / Psicología</p>
+    </div>
+  </div>
+
+</main>
+
+
+<footer>
+  <p>Julieta Ceccon - SOCCEUS</p>
+</footer>
+
+<script>
+  // Barra de progreso de lectura
+  const progressBar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = (scrollTop / docHeight) * 100;
+    progressBar.style.width = progress + '%';
+  });
+
+  // Animación al hacer scroll (fade-up progresivo para cada bloque .reveal)
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  revealEls.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
